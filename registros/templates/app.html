@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bater Ponto</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background-color: #f4f4f9; }
+        .btn-ponto {
+            background-color: #4CAF50; color: white; padding: 20px 40px; font-size: 24px;
+            border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn-ponto:active { background-color: #45a049; transform: translateY(2px); }
+        #mensagem { margin-top: 20px; font-size: 18px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>Sistema de Ponto 4G</h2>
+    <p>Funcionário ID: 1 (João da Silva)</p>
+    
+    <button class="btn-ponto" onclick="registrarPonto()">👆 BATER PONTO</button>
+    <div id="mensagem"></div>
+
+    <script>
+        function registrarPonto() {
+            const divMensagem = document.getElementById("mensagem");
+            divMensagem.style.color = "blue";
+            divMensagem.innerText = "Buscando satélites de GPS...";
+
+            // 1. Pede permissão e pega o GPS real do celular
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(enviarParaServidor, mostrarErroGPS);
+            } else {
+                divMensagem.innerText = "Seu navegador não suporta GPS.";
+            }
+        }
+
+        function enviarParaServidor(posicao) {
+            const divMensagem = document.getElementById("mensagem");
+            divMensagem.innerText = "Enviando dados...";
+
+            // 2. Monta o JSON automaticamente
+            const dados = {
+                funcionario: 1, // Fixamos o ID 1 por enquanto
+                latitude: posicao.coords.latitude,
+                longitude: posicao.coords.longitude
+            };
+
+            // 3. Envia para a nossa API no Python
+            fetch('/api/bater-ponto/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(dados)
+            })
+            .then(resposta => resposta.json().then(data => ({status: resposta.status, body: data})))
+            .then(resultado => {
+                if (resultado.status === 201) {
+                    divMensagem.style.color = "green";
+                    divMensagem.innerText = resultado.body.mensagem;
+                } else {
+                    divMensagem.style.color = "red";
+                    divMensagem.innerText = resultado.body.erro || "Erro ao bater ponto.";
+                }
+            })
+            .catch(erro => {
+                divMensagem.style.color = "red";
+                divMensagem.innerText = "Erro de conexão com o servidor.";
+            });
+        }
+
+        function mostrarErroGPS(erro) {
+            document.getElementById("mensagem").style.color = "red";
+            document.getElementById("mensagem").innerText = "Você precisa autorizar o uso do GPS!";
+        }
+    </script>
+</body>
+</html>

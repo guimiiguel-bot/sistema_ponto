@@ -1,0 +1,7 @@
+# Ignorar o ambiente virtual e arquivos de cache do Python
+venv/
+__pycache__/
+*.pyc
+
+# Ignorar o banco de dados local do Django
+db.sqlite3
