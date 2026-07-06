@@ -25,8 +25,7 @@ SECRET_KEY = 'django-insecure-6$bl2z0u7-nz8#c=ejfujvei16t#z*ar!&t5o&h719rj_htpzo
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = [https://sistema-ponto-slmg.onrender.com/]
-
+ALLOWED_HOSTS = ['sistema-ponto-slmg.onrender.com', '*']
 
 # Application definition
 
